@@ -1,0 +1,59 @@
+# ============================================
+# COVID-19 DATA ANALYSIS
+# ============================================
+
+# 1. Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 2. Load Dataset
+df = pd.read_csv("covid_19_data.csv")
+
+# 3. Basic Info
+print("First 5 Rows:")
+print(df.head())
+
+print("\nDataset Info:")
+print(df.info())
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# 4. Convert Date Column
+df['Date'] = pd.to_datetime(df['Date'])
+
+# 5. Total Confirmed, Deaths, Recovered
+print("\nTotal Confirmed Cases:", df['Confirmed'].sum())
+print("Total Deaths:", df['Deaths'].sum())
+print("Total Recovered:", df['Recovered'].sum())
+
+# 6. Cases Over Time
+plt.figure()
+df.groupby('Date')['Confirmed'].sum().plot()
+plt.title("Total Confirmed Cases Over Time")
+plt.xlabel("Date")
+plt.ylabel("Confirmed Cases")
+plt.show()
+
+# 7. Death Rate Calculation
+df['Death_Rate'] = (df['Deaths'] / df['Confirmed']) * 100
+
+# 8. Top 10 Countries by Confirmed Cases
+top_countries = df.groupby('Country/Region')['Confirmed'].sum().sort_values(ascending=False).head(10)
+
+plt.figure()
+top_countries.plot(kind='bar')
+plt.title("Top 10 Countries by Confirmed Cases")
+plt.ylabel("Confirmed Cases")
+plt.show()
+
+# 9. Correlation Heatmap
+plt.figure()
+numeric_df = df[['Confirmed', 'Deaths', 'Recovered']]
+sns.heatmap(numeric_df.corr(), annot=True, cmap='coolwarm')
+plt.title("Correlation Heatmap")
+plt.show()
+
+print("\nCOVID-19 Data Analysis Completed Successfully!")
